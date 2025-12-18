@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Your Cart</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <h1>Fake E-Commerce Store</h1>
+  <p>QA Automation Demo App</p>
+
+  <nav style="text-align:center; margin-top:10px;">
+    <a href="shop.html">⬅ Back to Shop</a> |
+    <button id="logout">Logout</button>
+  </nav>
+</header>
+
+<main>
+  <h2 style="text-align:center; margin-top:30px;">Your Cart</h2>
+
+  <section
+    id="cart-items"
+    style="max-width:600px; margin:30px auto;"
+  ></section>
+
+  <!-- ✅ FIXED: Navigate to checkout page -->
+  <div style="text-align:center; margin-top:30px;">
+    <a
+      href="checkout.html"
+      data-testid="proceed-checkout"
+      style="
+        display: inline-block;
+        background-color: #0d6efd;
+        color: white;
+        padding: 12px 20px;
+        text-decoration: none;
+        border-radius: 4px;
+      "
+    >
+      Proceed to Checkout
+    </a>
+  </div>
+</main>
+
+<script>
+  async function loadCart() {
+    const res = await fetch('/api/cart');
+    if (!res.ok) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    const items = await res.json();
+    const container = document.getElementById('cart-items');
+    container.innerHTML = '';
+
+    if (items.length === 0) {
+      container.innerHTML =
+        '<p style="text-align:center;">Cart is empty.</p>';
+      return;
+    }
+
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'product';
+      div.style.border = '1px solid #ddd';
+      div.style.padding = '12px';
+      div.style.marginBottom = '10px';
+
+      div.innerHTML = `
+        <h3>${item.name}</h3>
+        <p>$${item.price}</p>
+        <button onclick="removeItem(${item.id})">Remove</button>
+      `;
+
+      container.appendChild(div);
+    });
+  }
+
+  async function removeItem(id) {
+    await fetch('/api/cart/' + id, { method: 'DELETE' });
+    loadCart();
+  }
+
+  document.getElementById('logout').onclick = async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = 'index.html';
+  };
+
+  loadCart();
+</script>
+
+</body>
+</html>

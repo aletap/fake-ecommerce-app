@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Checkout</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <h1>Fake E-Commerce Store</h1>
+  <p>QA Automation Demo App</p>
+</header>
+
+<!-- 🧭 Navigation -->
+<nav style="text-align: center; margin: 20px;" id="nav"></nav>
+
+<main style="max-width: 420px; margin: 40px auto;">
+  <h2 style="text-align: center;">Checkout</h2>
+
+  <form
+    id="checkout-form"
+    data-testid="checkout-form"
+    style="display: flex; flex-direction: column; gap: 15px;"
+  >
+    <input
+      placeholder="Full Name"
+      required
+      data-testid="input-name"
+    />
+
+    <input
+      placeholder="Card Number"
+      required
+      data-testid="input-card"
+    />
+
+    <button
+      type="submit"
+      data-testid="pay-now"
+      style="
+        background-color: #0d6efd;
+        color: white;
+        border: none;
+        padding: 12px;
+        cursor: pointer;
+        border-radius: 4px;
+      "
+    >
+      Pay Now
+    </button>
+  </form>
+</main>
+
+<script>
+  /* 🔐 AUTH GUARD — SESSION BASED */
+  async function checkAuth() {
+    const res = await fetch('/api/me');
+    if (!res.ok) {
+      window.location.href = 'login.html';
+    }
+  }
+  checkAuth();
+
+  function renderNav() {
+    const nav = document.getElementById('nav');
+
+    nav.innerHTML = `
+      <a href="shop.html">🏠 Products</a>
+      <a href="cart.html" style="margin-left: 15px;">🛒 Cart</a>
+      <a href="orders.html" style="margin-left: 15px;">📦 Orders</a>
+      <button onclick="logout()" style="margin-left: 20px;">
+        Logout
+      </button>
+    `;
+  }
+
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = 'index.html';
+  }
+
+  document.getElementById('checkout-form').onsubmit = async (e) => {
+    e.preventDefault();
+
+    const res = await fetch('/api/checkout', { method: 'POST' });
+
+    if (!res.ok) {
+      alert('Checkout failed');
+      return;
+    }
+
+    const order = await res.json();
+    window.location.href = `success.html?orderId=${order.id}`;
+  };
+
+  renderNav();
+</script>
+
+</body>
+</html>

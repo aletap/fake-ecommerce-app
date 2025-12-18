@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fake E-Commerce Store – Shop</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <h1>Fake E-Commerce Store</h1>
+  <p>QA Automation Demo App</p>
+
+  <!-- 🔝 Top Navigation -->
+  <div class="top-nav">
+    <div class="nav-left">
+      <button id="logout">Logout</button>
+    </div>
+
+    <div class="nav-right">
+      <span id="view-cart">View Cart</span>
+      <span id="order-history">Order History</span>
+    </div>
+  </div>
+</header>
+
+<!-- 🔍 Search -->
+<div class="search-bar">
+  <input id="search" placeholder="Search products..." />
+  <span id="clear-search">Clear</span>
+</div>
+
+<!-- 🛍 Products -->
+<div class="products-wrapper">
+  <div id="products"></div>
+</div>
+
+<script>
+  /* 🔐 AUTH GUARD */
+  async function checkAuth() {
+    const res = await fetch('/api/me');
+    if (!res.ok) window.location.href = 'login.html';
+  }
+  checkAuth();
+
+  /* ✅ HARDCODED PRODUCTS (SAFE FOR DEMO + AUTOMATION) */
+  const products = [
+    { id: 1, name: 'Laptop Pro', category: 'Electronics', price: 1299 },
+    { id: 2, name: 'Noise-Canceling Headphones', category: 'Electronics', price: 299 },
+    { id: 3, name: 'Smartphone', category: 'Electronics', price: 899 },
+    { id: 4, name: 'Mechanical Keyboard', category: 'Office', price: 149 },
+    { id: 5, name: '4K Monitor', category: 'Office', price: 399 },
+    { id: 6, name: 'Office Chair', category: 'Office', price: 249 },
+    { id: 7, name: 'USB-C Cable', category: 'Accessories', price: 19 },
+    { id: 8, name: 'Laptop Stand', category: 'Accessories', price: 49 },
+    { id: 9, name: 'Wireless Mouse', category: 'Accessories', price: 39 }
+  ];
+
+  const cartCounts = {};
+  const productsEl = document.getElementById('products');
+
+  function renderProducts(list) {
+    productsEl.innerHTML = '';
+
+    list.forEach(p => {
+      const count = cartCounts[p.id] || 0;
+
+      const div = document.createElement('div');
+      div.className = 'product';
+
+      div.innerHTML = `
+        <h3>${p.name}</h3>
+        <p>$${p.price}</p>
+        <button data-testid="add-to-cart-${p.id}">
+          ${count === 0 ? 'Add to Cart' : count + ' Added'}
+        </button>
+      `;
+
+      div.querySelector('button').onclick = () => addToCart(p.id);
+      productsEl.appendChild(div);
+    });
+  }
+
+  async function addToCart(id) {
+    const res = await fetch('/api/cart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId: id })
+    });
+
+    if (!res.ok) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    cartCounts[id] = (cartCounts[id] || 0) + 1;
+    applySearch();
+  }
+
+  function applySearch() {
+    const term = document.getElementById('search').value.toLowerCase();
+    renderProducts(
+      products.filter(p => p.name.toLowerCase().includes(term))
+    );
+  }
+
+  document.getElementById('search').addEventListener('input', applySearch);
+
+  document.getElementById('clear-search').onclick = () => {
+    document.getElementById('search').value = '';
+    renderProducts(products);
+  };
+
+  document.getElementById('view-cart').onclick = () => {
+    window.location.href = 'cart.html';
+  };
+
+  document.getElementById('order-history').onclick = () => {
+    window.location.href = 'orders.html';
+  };
+
+  document.getElementById('logout').onclick = async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = 'index.html';
+  };
+
+  renderProducts(products);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Order History</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <h1>Fake E-Commerce Store</h1>
+  <p>QA Automation Demo App</p>
+</header>
+
+<!-- 🧭 Navigation -->
+<nav style="text-align: center; margin: 20px;" id="nav"></nav>
+
+<main>
+  <section
+    id="orders"
+    data-testid="order-list"
+    style="max-width: 800px; margin: 30px auto;"
+  ></section>
+</main>
+
+<script>
+  /* 🔐 AUTH GUARD — SESSION BASED */
+  async function checkAuth() {
+    const res = await fetch('/api/me');
+    if (!res.ok) {
+      window.location.href = 'login.html';
+    }
+  }
+  checkAuth();
+
+  function renderNav() {
+    const nav = document.getElementById('nav');
+
+    nav.innerHTML = `
+      <a href="shop.html">🏠 Shop</a>
+      <a href="cart.html" style="margin-left: 15px;">🛒 Cart</a>
+      <button onclick="logout()" style="margin-left: 20px;">
+        Logout
+      </button>
+    `;
+  }
+
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = 'index.html';
+  }
+
+  renderNav();
+</script>
+
+<script src="orders.js"></script>
+
+</body>
+</html>
